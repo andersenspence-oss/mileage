@@ -1,6 +1,12 @@
 {
  "packs": [
   {
+   "id": "11th-hour-72hr-7day-2week-kits",
+   "name": "11th Hour: 72 Hour vs 2 Week Kit",
+   "note": "72-hour, 7-day, 2-week kit video",
+   "file": "11th-hour-72hr-7day-2week-kits.json"
+  },
+  {
    "id": "11th-hour-water-plan-breaks",
    "name": "11th Hour: FEMA Says 1 Gallon a Day",
    "note": "Water plan re-record (breaking point version)",
