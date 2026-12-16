@@ -47,6 +47,12 @@
    "name": "WCU Search Shorts 12.16.26 (one script)",
    "note": "20 search-word shorts from the topic bank, one continuous script",
    "file": "wcu-search-shorts-12-16-26-full.json"
+  },
+  {
+   "id": "wcu-search-shorts-12-16-26-revised",
+   "name": "WCU Search Shorts 12.16.26 REVISED (one script)",
+   "note": "Rewritten: tips flow as speech, no numbers, natural hooks",
+   "file": "wcu-search-shorts-12-16-26-revised.json"
   }
  ]
 }
