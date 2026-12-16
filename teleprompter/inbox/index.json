@@ -41,6 +41,12 @@
    "name": "WCU Shorts 12.16.26",
    "note": "20 WCU shorts for recording day, each its own script",
    "file": "wcu-shorts-12-16-26.json"
+  },
+  {
+   "id": "wcu-search-shorts-12-16-26-full",
+   "name": "WCU Search Shorts 12.16.26 (one script)",
+   "note": "20 search-word shorts from the topic bank, one continuous script",
+   "file": "wcu-search-shorts-12-16-26-full.json"
   }
  ]
 }
