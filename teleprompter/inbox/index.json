@@ -53,6 +53,12 @@
    "name": "WCU Search Shorts 12.16.26 REVISED (one script)",
    "note": "Rewritten: tips flow as speech, no numbers, natural hooks",
    "file": "wcu-search-shorts-12-16-26-revised.json"
+  },
+  {
+   "id": "wcu-long-videos-12-23-26",
+   "name": "WCU Long Videos 12.23.26",
+   "note": "2 long YouTube search videos: neck pain, delayed pain. Story slot marked.",
+   "file": "wcu-long-videos-12-23-26.json"
   }
  ]
 }
