@@ -59,6 +59,12 @@
    "name": "WCU Long Videos 12.23.26",
    "note": "2 long YouTube search videos: neck pain, delayed pain. Story slot marked.",
    "file": "wcu-long-videos-12-23-26.json"
+  },
+  {
+   "id": "wcu-topic1-draft-12-18-26",
+   "name": "WCU Topic 1 DRAFT 12.18.26",
+   "note": "Delayed pain long-form + 5 Shorts. Draft for review, not final.",
+   "file": "wcu-topic1-draft-12-18-26.json"
   }
  ]
 }
