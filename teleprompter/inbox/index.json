@@ -77,6 +77,12 @@
    "name": "WCU Long Videos 12.30.26",
    "note": "2 long YouTube search videos, about 15 min each: whiplash symptoms, who pays medical bills in Utah. Story slots marked.",
    "file": "wcu-long-videos-12-30-26.json"
+  },
+  {
+   "id": "wcu-long-videos-12-30-26-revised",
+   "name": "WCU Long Videos 12.30.26 REVISED (no stories)",
+   "note": "Use this one: no patient stories, about 15 min each on its own. Whiplash symptoms, who pays medical bills in Utah.",
+   "file": "wcu-long-videos-12-30-26-revised.json"
   }
  ]
 }
