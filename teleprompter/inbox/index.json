@@ -83,6 +83,12 @@
    "name": "WCU Long Videos 12.30.26 REVISED (no stories)",
    "note": "Use this one: no patient stories, about 15 min each on its own. Whiplash symptoms, who pays medical bills in Utah.",
    "file": "wcu-long-videos-12-30-26-revised.json"
+  },
+  {
+   "id": "wcu-passenger-short-corrected-12-30-26",
+   "name": "WCU Passenger Short CORRECTED 12.30.26",
+   "note": "Re-record of short 14: the car you were riding in pays first",
+   "file": "wcu-passenger-short-corrected-12-30-26.json"
   }
  ]
 }
