@@ -89,6 +89,12 @@
    "name": "WCU Passenger Short CORRECTED 12.30.26",
    "note": "Re-record of short 14: the car you were riding in pays first",
    "file": "wcu-passenger-short-corrected-12-30-26.json"
+  },
+  {
+   "id": "rwu-video-outros-12-30-26",
+   "name": "RWU Video Outros 12.30.26",
+   "note": "Close-out for Running Wild Utah videos: buy the guide, exact location is in Wild Nation. Long and Shorts versions.",
+   "file": "rwu-video-outros-12-30-26.json"
   }
  ]
 }
