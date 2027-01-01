@@ -95,6 +95,12 @@
    "name": "RWU Video Outros 12.30.26",
    "note": "Close-out for Running Wild Utah videos: buy the guide, exact location is in Wild Nation. Long and Shorts versions.",
    "file": "rwu-video-outros-12-30-26.json"
+  },
+  {
+   "id": "wcu-welcome-video-1-1-27",
+   "name": "WCU Welcome Video 1.1.27",
+   "note": "New patient welcome video, watched before the report of findings",
+   "file": "wcu-welcome-video-1-1-27.json"
   }
  ]
 }
