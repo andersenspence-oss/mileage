@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Range Log</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Range Log">
+<meta name="theme-color" content="#f26a1b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15171a);--ink:light-dark(#17191c,#f3f3f1);--soft:light-dark(#f1f1ee,#22262b);--mut:light-dark(#565b61,#aeb4ba);--line:light-dark(#cfd1d0,#3c4249);--or:#f26a1b;--on:#17191c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,system-ui,Roboto,sans-serif;padding-bottom:calc(84px + env(safe-area-inset-bottom));overflow-x:clip}
+h1,h2,.big{font-family:"Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:36px}h2{font-size:25px;margin:28px 0 10px}
+header{background:var(--or);color:var(--on);padding:calc(18px + env(safe-area-inset-top)) 18px 18px}
+header p{margin:5px 0 0;font-size:15px}
+main{padding:18px;max-width:720px;margin:auto}
+section[hidden],[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:48px;border:2px solid var(--ink);background:transparent;border-radius:8px;padding:8px 14px;font-weight:600;touch-action:manipulation}
+button.go{background:var(--or);color:var(--on);border-color:var(--or)}
+button.link{border:0;padding:8px;text-decoration:underline;font-weight:500}
+button:disabled{opacity:.4}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+label{display:block;font-size:15px;color:var(--mut);margin-bottom:12px}
+input,select,textarea{display:block;width:100%;min-height:48px;margin-top:4px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink);font-size:17px;-webkit-appearance:none;appearance:none}
+input[type=file]{padding:10px}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.stats .big{font-size:34px;display:block}.stats small,.mut{color:var(--mut);font-size:14px}
+.item{border-top:1px solid var(--line);padding:14px 0}
+.item b{font-size:18px}.item p{margin:3px 0;overflow-wrap:anywhere}
+nav{position:fixed;inset:auto 0 0;display:grid;grid-template-columns:repeat(5,1fr);background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{border:0;border-radius:0;padding:6px 0;min-height:60px;font-size:14px;border-top:4px solid transparent}
+nav button[aria-current=page]{border-top-color:var(--or)}
+#view{overflow:auto;max-height:62vh;background:var(--soft);border-radius:8px;-webkit-overflow-scrolling:touch}
+#cv{display:block;touch-action:pan-x pan-y}
+#clock{font-size:92px;text-align:center;font-variant-numeric:tabular-nums;padding:26px 0;border-radius:8px;background:var(--soft)}
+#clock.live{background:var(--or);color:var(--on)}
+.bar{height:22px;background:var(--soft);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--or)}
+#toast{position:fixed;left:14px;right:14px;bottom:calc(76px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 14px;display:flex;justify-content:space-between;align-items:center;z-index:9;min-height:52px}
+#toast button{border-color:var(--bg)}
+svg text{fill:var(--mut);font-size:13px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<header><h1 id="title">Log</h1><p id="net">Checking offline status</p></header>
+<main>
+
+<section id="p-log">
+<form id="f">
+<div class="g"><label>Date<input type="date" id="date" required></label><label>Rifle<select id="rifle"></select></label></div>
+<div class="g"><label>Distance (yards)<input id="dist" type="number" inputmode="decimal" min="1" step="any" required></label><label>Group size (inches)<input id="group" type="number" inputmode="decimal" min="0" step="any"></label></div>
+<div class="g"><label>Shots fired<input id="shots" type="number" inputmode="numeric" min="0" step="1" required></label><label>Hits<input id="hits" type="number" inputmode="numeric" min="0" step="1"></label></div>
+<label>Load<input id="load" autocomplete="off"></label>
+<label>Place<input id="place" autocomplete="off"></label>
+<label>Conditions<input id="cond" autocomplete="off" placeholder="Temperature, wind, light"></label>
+<div class="g"><label>Planned setting (MOA)<input id="plan" inputmode="text" autocomplete="off"></label><label>Setting that worked (MOA)<input id="act" inputmode="text" autocomplete="off"></label></div>
+<label>Notes<textarea id="notes" rows="3"></textarea></label>
+<div class="row"><button class="go" id="save">Save entry</button><button type="button" id="cancel" hidden>Cancel edit</button></div>
+<p class="mut">After saving, the rifle, load, place and conditions stay filled in for your next distance.</p>
+</form>
+<h2>History</h2>
+<label>Search<input id="q" type="search" autocomplete="off"></label>
+<div id="hist"></div>
+</section>
+
+<section id="p-target" hidden>
+<label>Target photo<input type="file" id="pic" accept="image/*"></label>
+<div class="g"><label>Distance (yards)<input id="tdist" type="number" inputmode="decimal" min="1" step="any"></label><label>Known length (inches)<input id="ref" type="number" inputmode="decimal" min="0.01" step="any" value="1"></label></div>
+<div id="work" hidden>
+<p id="tip"></p>
+<div id="view"><canvas id="cv"></canvas></div>
+<div class="row"><button type="button" id="zo">Zoom out</button><button type="button" id="zi">Zoom in</button><button type="button" id="undo">Undo tap</button><button type="button" id="clear">Start over</button></div>
+</div>
+<div class="stats" id="tres"></div>
+<button class="go" id="use" disabled>Add to a log entry</button>
+<p class="mut">Take the photo square to the target. An angled photo will throw off the size. Photos are not stored, only the measurement you save.</p>
+</section>
+
+<section id="p-drill" hidden>
+<label>Drill<select id="preset"></select></label>
+<p id="ddesc"></p>
+<div class="g"><label>Time limit (seconds)<input id="par" type="number" inputmode="numeric" min="1" max="3600"></label><label>Strings<input id="reps" type="number" inputmode="numeric" min="1" max="50"></label></div>
+<div id="clock" class="big" role="timer">Ready</div><p id="rep" class="mut"></p>
+<div class="row"><button class="go" id="start">Start</button><button id="stop" disabled>Stop</button></div>
+<p class="mut">Start gives a random 3 to 6 second wait, then a beep. A double beep ends the string. Turn silent mode off and the volume up. Range commands always come before the timer.</p>
+<form id="df"><h2>Record your score</h2><div class="g"><label>Shots<input id="ds" type="number" inputmode="numeric" min="1" required></label><label>Hits<input id="dh" type="number" inputmode="numeric" min="0" required></label></div><button>Save score</button></form>
+<h2>Past scores</h2><div id="dhist"></div>
+</section>
+
+<section id="p-rifles" hidden>
+<div id="rlist"></div>
+<form id="rf"><h2 id="rft">Add a rifle</h2>
+<label>Name<input id="rn" required autocomplete="off"></label>
+<div class="g"><label>Cartridge<input id="rc" autocomplete="off"></label><label>Rounds already fired<input id="rs" type="number" inputmode="numeric" min="0" value="0"></label></div>
+<label>Clean every (rounds)<input id="ri" type="number" inputmode="numeric" min="1" placeholder="Your own interval"></label>
+<div class="row"><button class="go">Save rifle</button><button type="button" id="rx" hidden>Cancel edit</button></div></form>
+</section>
+
+<section id="p-prog" hidden>
+<label>Rifle<select id="pr"></select></label>
+<div class="stats" id="pstats"></div>
+<h2>Group size over time</h2><div id="chart"></div>
+<h2>Hit rate by distance</h2><div id="bars"></div>
+<h2>Backup</h2><p class="mut">Everything lives only on this phone. Save a backup after range days.</p>
+<div class="row"><button id="bk">Save backup</button><button id="csv">Export spreadsheet</button></div>
+<label>Restore a backup<input type="file" id="rs-file" accept=".json,application/json"></label>
+</section>
+</main>
+<nav aria-label="Main"><button data-p="log">Log</button><button data-p="target">Target</button><button data-p="drill">Drills</button><button data-p="rifles">Rifles</button><button data-p="prog">Progress</button></nav>
+<div id="toast" role="status" hidden><span></span><button hidden>Undo</button></div>
+
+<script>{
+const $=i=>document.getElementById(i),K='rangelog.v1',DK='rangelog.draft';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>v===''||v==null||!isFinite(v)?null:+v,id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const moa=(inch,yd)=>inch/(yd*1.0472/100);
+const blank=()=>({v:1,log:[],rifles:[],drills:[]});
+let db=blank();
+try{db={...blank(),...JSON.parse(localStorage.getItem(K)||'{}')}}catch{}
+if(!db.rifles.length)db.rifles.push({id:'r1',name:'My 7mm',cart:'7mm',start:0,every:null,cleanAt:0});
+const put=()=>{try{localStorage.setItem(K,JSON.stringify(db));return true}catch{toast('Could not save. Your phone storage may be full.');return false}};
+let tt;function toast(m,undo){const t=$('toast'),b=t.querySelector('button');t.firstElementChild.textContent=m;b.hidden=!undo;b.onclick=()=>{undo();t.hidden=true};t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,undo?8000:3500)}
+
+/* tabs */
+const names={log:'Log',target:'Target',drill:'Drills',rifles:'Rifles',prog:'Progress'};
+function go(p){for(const k in names)$('p-'+k).hidden=k!==p;document.querySelectorAll('nav button').forEach(b=>b.dataset.p===p?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$('title').textContent=names[p];scrollTo(0,0);render()}
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.p)};
+
+/* log */
+const F=['date','rifle','dist','group','shots','hits','load','place','cond','plan','act','notes'];let editing=null;
+const draft=()=>{if(!editing)try{localStorage.setItem(DK,JSON.stringify(Object.fromEntries(F.filter(k=>k!=='date').map(k=>[k,$(k).value]))))}catch{}};
+$('f').oninput=draft;
+function opts(){const o=db.rifles.map(r=>`<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('');for(const[i,x]of[['rifle',''],['pr','<option value="">All rifles</option>']]){const v=$(i).value;$(i).innerHTML=x+o;if([...$(i).options].some(z=>z.value===v))$(i).value=v}}
+$('f').onsubmit=e=>{e.preventDefault();const o={};F.forEach(k=>o[k]=$(k).value.trim());['dist','group','shots','hits'].forEach(k=>o[k]=num(o[k]));
+if(o.hits!=null&&o.hits>o.shots)return toast('Hits cannot be more than shots fired.');
+const old=JSON.stringify(db);if(editing){const i=db.log.findIndex(x=>x.id===editing);db.log[i]={...db.log[i],...o}}else db.log.push({id:id(),at:Date.now(),...o});
+if(!put()){db=JSON.parse(old);return}editing=null;$('cancel').hidden=true;$('save').textContent='Save entry';['dist','group','shots','hits','plan','act','notes'].forEach(k=>$(k).value='');draft();toast('Entry saved.');render()};
+$('cancel').onclick=()=>{editing=null;$('cancel').hidden=true;$('save').textContent='Save entry';F.forEach(k=>{if(k!=='rifle')$(k).value=''});$('date').value=today();try{const d=JSON.parse(localStorage.getItem(DK)||'{}');F.forEach(k=>{if(d[k])$(k).value=d[k]})}catch{}};
+$('q').oninput=hist;
+const rname=i=>db.rifles.find(r=>r.id===i)?.name||'Removed rifle';
+const sorted=()=>[...db.log].sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at);
+function hist(){const q=$('q').value.toLowerCase(),a=sorted().filter(x=>!q||[x.date,rname(x.rifle),x.dist,x.load,x.place,x.cond,x.notes].join(' ').toLowerCase().includes(q));
+$('hist').innerHTML=a.map(x=>`<div class="item"><b>${esc(x.dist)} yards</b> <span class="mut">${esc(x.date)}, ${esc(rname(x.rifle))}</span><p>${esc(x.shots)} shots${x.hits!=null?`, ${esc(x.hits)} hits`:''}${x.group?`, ${x.group.toFixed(2)} in group (${moa(x.group,x.dist).toFixed(2)} MOA)`:''}</p>${[x.load,x.place,x.cond].filter(Boolean).length?`<p class="mut">${esc([x.load,x.place,x.cond].filter(Boolean).join(', '))}</p>`:''}${x.plan||x.act?`<p>Planned ${esc(x.plan||'not set')}, worked ${esc(x.act||'not set')}</p>`:''}${x.notes?`<p>${esc(x.notes)}</p>`:''}<button class="link" data-e="${esc(x.id)}">Edit</button><button class="link" data-d="${esc(x.id)}">Delete</button></div>`).join('')||`<p class="mut">${q?'No entries match.':'No entries yet. Save your first one above.'}</p>`}
+$('hist').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.e){const x=db.log.find(y=>y.id===b.dataset.e);editing=x.id;F.forEach(k=>$(k).value=x[k]??'');$('cancel').hidden=false;$('save').textContent='Save changes';scrollTo(0,0)}else{const i=db.log.findIndex(y=>y.id===b.dataset.d),x=db.log[i];if(editing===x.id)$('cancel').click();db.log.splice(i,1);put();render();toast('Entry deleted.',()=>{db.log.push(x);put();render()})}};
+
+/* target */
+let img=null,pts=[],zoom=1,base=1;const cv=$('cv'),cx=cv.getContext('2d');
+$('pic').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const s=Math.min(1,2000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);img=c;pts=[];zoom=1;$('work').hidden=false;cv.width=c.width;cv.height=c.height;base=$('view').clientWidth/c.width;draw()};im.onerror=()=>toast('That photo could not be opened.');im.src=u};
+function measure(){const r=num($('ref').value),d=num($('tdist').value);if(pts.length<4||!(r>0))return null;const px=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);if(px<2)return null;const k=r/px,h=pts.slice(2);let es=0;h.forEach((a,i)=>h.slice(i+1).forEach(b=>es=Math.max(es,Math.hypot(a.x-b.x,a.y-b.y))));const mx=h.reduce((s,p)=>s+p.x,0)/h.length,my=h.reduce((s,p)=>s+p.y,0)/h.length,mr=h.reduce((s,p)=>s+Math.hypot(p.x-mx,p.y-my),0)/h.length;return{es:es*k,mr:mr*k,n:h.length,d}}
+function draw(){if(!img)return;cv.style.width=cv.width*base*zoom+'px';cv.style.height=cv.height*base*zoom+'px';cx.drawImage(img,0,0);const u=1/(base*zoom);
+pts.forEach((p,i)=>{cx.lineWidth=2.5*u;cx.strokeStyle=i<2?'#00a3ff':'#f26a1b';cx.beginPath();cx.arc(p.x,p.y,11*u,0,7);cx.moveTo(p.x-5*u,p.y);cx.lineTo(p.x+5*u,p.y);cx.moveTo(p.x,p.y-5*u);cx.lineTo(p.x,p.y+5*u);cx.stroke()});
+if(pts.length>1){cx.strokeStyle='#00a3ff';cx.beginPath();cx.moveTo(pts[0].x,pts[0].y);cx.lineTo(pts[1].x,pts[1].y);cx.stroke()}res()}
+function res(){$('tip').textContent=pts.length<2?`Tap both ends of something ${$('ref').value||'of known length'} inches long, such as a grid square. ${2-pts.length} to go.`:'Now tap the center of each bullet hole. Zoom in for accuracy.';const m=measure();$('tres').innerHTML=m?`<div><span class="big">${m.es.toFixed(2)}</span><small>inches, center to center</small></div><div><span class="big">${m.d>0?moa(m.es,m.d).toFixed(2):'?'}</span><small>${m.d>0?'MOA':'MOA, needs distance'}</small></div><div><span class="big">${m.mr.toFixed(2)}</span><small>inches average from center, ${m.n} holes</small></div>`:'';$('use').disabled=!m}
+cv.onclick=e=>{const b=cv.getBoundingClientRect();pts.push({x:(e.clientX-b.left)*cv.width/b.width,y:(e.clientY-b.top)*cv.height/b.height});draw()};
+function zm(f){const v=$('view'),o=zoom,cxp=(v.scrollLeft+v.clientWidth/2)/o,cyp=(v.scrollTop+v.clientHeight/2)/o;zoom=Math.min(8,Math.max(1,zoom*f));draw();v.scrollLeft=cxp*zoom-v.clientWidth/2;v.scrollTop=cyp*zoom-v.clientHeight/2}
+$('zi').onclick=()=>zm(1.6);$('zo').onclick=()=>zm(1/1.6);$('undo').onclick=()=>{pts.pop();draw()};$('clear').onclick=()=>{pts=[];draw()};$('ref').oninput=$('tdist').oninput=res;
+$('use').onclick=()=>{const m=measure();if(editing)$('cancel').click();$('group').value=m.es.toFixed(2);$('shots').value=m.n;if(m.d)$('dist').value=m.d;draft();go('log');toast('Measurement added. Check the details, then save.')};
+
+/* drills */
+const P=[['Cold bore shot','One careful shot from a cold, clean start. Record it every trip.',60,1,1],['Five-shot group','Five slow shots for group size. Measure it in Target afterward.',300,1,5],['Build and break','Start standing. Build a stable position, fire one good shot, then reset.',30,5,5],['Ten in two minutes','Ten steady shots at one target.',120,1,10],['Dry practice','Confirm unloaded, with no ammunition in the room. One clean trigger press per string.',15,10,10],['Custom','Set your own time and number of strings.',60,1,5]];
+$('preset').innerHTML=P.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join('');
+$('preset').onchange=()=>{const p=P[$('preset').value];$('ddesc').textContent=p[1];$('par').value=p[2];$('reps').value=p[3];$('ds').value=p[4];$('dh').value=''};$('preset').onchange();
+let ac,run=0,lock;const wait=(ms,r)=>new Promise(z=>{const end=performance.now()+ms,t=setInterval(()=>{if(run!==r||performance.now()>=end){clearInterval(t);z(run===r)}},40)});
+function beep(at=0,f=1900){const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=f;g.gain.value=.5;o.connect(g).connect(ac.destination);o.start(ac.currentTime+at);o.stop(ac.currentTime+at+.28)}
+const ck=(t,l)=>{$('clock').textContent=t;$('clock').classList.toggle('live',!!l)};
+function halt(t='Ready'){run++;ck(t);$('start').disabled=false;$('stop').disabled=true;lock?.release?.().catch(()=>{});lock=null}
+$('stop').onclick=()=>{halt('Stopped');$('rep').textContent=''};
+$('start').onclick=async()=>{const par=num($('par').value),n=num($('reps').value);if(!(par>0)||!(n>0))return toast('Set a time limit and number of strings.');ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume();const r=++run;$('start').disabled=true;$('stop').disabled=false;navigator.wakeLock?.request('screen').then(l=>run===r?lock=l:l.release()).catch(()=>{});
+for(let i=1;i<=n;i++){$('rep').textContent=`String ${i} of ${n}`;ck('Stand by');if(!await wait(3000+Math.random()*3000,r))return;beep();const end=performance.now()+par*1000;while(run===r&&performance.now()<end){ck(((end-performance.now())/1000).toFixed(1),1);await new Promise(z=>setTimeout(z,50))}if(run!==r)return;beep(0,1300);beep(.4,1300);ck('Time');if(i<n&&!await wait(4000,r))return}halt('Done')};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!$('stop').disabled){halt('Stopped');$('rep').textContent='The timer stops when you leave the app.'}});
+$('df').onsubmit=e=>{e.preventDefault();const s=+$('ds').value,h=+$('dh').value;if(h>s)return toast('Hits cannot be more than shots.');db.drills.push({id:id(),date:today(),name:P[$('preset').value][0],par:num($('par').value),s,h});if(put()){$('dh').value='';toast('Score saved. Drill shots are not added to round count.');render()}else db.drills.pop()};
+function dh(){$('dhist').innerHTML=[...db.drills].reverse().map(d=>`<div class="item"><b>${esc(d.name)}</b><p>${esc(d.h)} of ${esc(d.s)} hits, ${esc(d.par)} second limit <span class="mut">${esc(d.date)}</span></p><button class="link" data-d="${esc(d.id)}">Delete</button></div>`).join('')||'<p class="mut">No scores yet.</p>'}
+$('dhist').onclick=e=>{const k=e.target.dataset.d;if(!k)return;const i=db.drills.findIndex(d=>d.id===k),[x]=db.drills.splice(i,1);put();render();toast('Score deleted.',()=>{db.drills.splice(i,0,x);put();render()})};
+
+/* rifles */
+let re=null;const total=r=>(r.start||0)+db.log.filter(x=>x.rifle===r.id).reduce((s,x)=>s+(x.shots||0),0);
+function rl(){$('rlist').innerHTML=db.rifles.map(r=>{const t=total(r),s=Math.max(0,t-(r.cleanAt||0)),due=r.every&&s>=r.every;return`<div class="item"><b>${esc(r.name)}</b> <span class="mut">${esc(r.cart)}</span><div class="stats"><div><span class="big">${t}</span><small>total rounds</small></div><div><span class="big">${s}</span><small>since cleaning</small></div><div><span class="big">${r.every?(due?'Due':r.every-s):'Not set'}</span><small>${r.every?(due?'for cleaning':'rounds to cleaning'):'cleaning interval'}</small></div></div>${r.cleaned?`<p class="mut">Last cleaned ${esc(r.cleaned)}</p>`:''}<div class="row"><button data-c="${esc(r.id)}">Mark cleaned</button><button class="link" data-e="${esc(r.id)}">Edit</button>${db.rifles.length>1?`<button class="link" data-d="${esc(r.id)}">Delete</button>`:''}</div></div>`}).join('')}
+$('rlist').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.c||b.dataset.e||b.dataset.d,i=db.rifles.findIndex(r=>r.id===k),r=db.rifles[i];if(b.dataset.c){const o=[r.cleanAt,r.cleaned];r.cleanAt=total(r);r.cleaned=today();put();render();toast('Marked clean.',()=>{[r.cleanAt,r.cleaned]=o;put();render()})}else if(b.dataset.e){re=k;$('rn').value=r.name;$('rc').value=r.cart||'';$('rs').value=r.start||0;$('ri').value=r.every||'';$('rft').textContent='Edit rifle';$('rx').hidden=false;$('rf').scrollIntoView()}else{if(re===k)rreset();db.rifles.splice(i,1);put();render();toast('Rifle deleted. Its log entries are kept.',()=>{db.rifles.splice(i,0,r);put();render()})}};
+function rreset(){re=null;$('rf').reset();$('rft').textContent='Add a rifle';$('rx').hidden=true}$('rx').onclick=rreset;
+$('rf').onsubmit=e=>{e.preventDefault();const o={name:$('rn').value.trim(),cart:$('rc').value.trim(),start:num($('rs').value)||0,every:num($('ri').value)};if(!o.name)return;if(re)Object.assign(db.rifles.find(r=>r.id===re),o);else db.rifles.push({id:id(),cleanAt:0,...o});if(put()){rreset();render();toast('Rifle saved.')}};
+
+/* progress */
+$('pr').onchange=prog;
+function prog(){const a=sorted().reverse().filter(x=>!$('pr').value||x.rifle===$('pr').value),g=a.filter(x=>x.group>0&&x.dist>0).map(x=>({d:x.date,m:moa(x.group,x.dist)})),h=a.filter(x=>x.hits!=null&&x.shots>0);
+const best=g.length?Math.min(...g.map(x=>x.m)):null,l5=g.slice(-5),avg=l5.length?l5.reduce((s,x)=>s+x.m,0)/l5.length:null;
+$('pstats').innerHTML=[[a.reduce((s,x)=>s+(x.shots||0),0),'rounds logged'],[best?.toFixed(2)??'None','best group, MOA'],[avg?.toFixed(2)??'None','average of last 5, MOA']].map(x=>`<div><span class="big">${x[0]}</span><small>${x[1]}</small></div>`).join('');
+const W=$('chart').clientWidth||340,H=200,mx=Math.max(1,...g.map(x=>x.m))*1.15,X=i=>38+(g.length<2?(W-52)/2:i*(W-52)/(g.length-1)),Y=m=>170-m/mx*155;
+$('chart').innerHTML=g.length?`<svg width="${W}" height="${H}" role="img" aria-label="Group size in MOA over time">${[0,.5,1].map(k=>`<line x1="38" x2="${W-10}" y1="${Y(mx*k)}" y2="${Y(mx*k)}" stroke="var(--line)"/><text x="0" y="${Y(mx*k)+4}">${(mx*k).toFixed(1)}</text>`).join('')}<polyline fill="none" stroke="var(--or)" stroke-width="3" points="${g.map((x,i)=>X(i)+','+Y(x.m)).join(' ')}"/>${g.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x.m)}" r="4.5" fill="var(--ink)"/>`).join('')}<text x="38" y="193">${esc(g[0].d)}</text>${g.length>1?`<text x="${W-10}" y="193" text-anchor="end">${esc(g.at(-1).d)}</text>`:''}</svg><p class="mut">MOA. Lower is better.</p>`:'<p class="mut">Save an entry with a group size to start this chart.</p>';
+const m={};h.forEach(x=>{const k=x.dist;m[k]??=[0,0];m[k][0]+=x.hits;m[k][1]+=x.shots});
+$('bars').innerHTML=Object.entries(m).sort((a,b)=>a[0]-b[0]).map(([k,[x,y]])=>`<p style="margin:12px 0 4px">${esc(k)} yards: <b>${Math.round(x/y*100)}%</b> <span class="mut">${x} of ${y}</span></p><div class="bar"><i style="width:${x/y*100}%"></i></div>`).join('')||'<p class="mut">Save entries with hits to see this.</p>'}
+async function out(name,text,type){const f=new File([text],name,{type});try{if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==='AbortError')return}const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}
+$('bk').onclick=()=>out(`range-log-backup-${today()}.json`,JSON.stringify(db),'application/json');
+const cell=v=>{v=String(v??'');if(/^[=+\-@]/.test(v)&&isNaN(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
+$('csv').onclick=()=>out(`range-log-${today()}.csv`,[['Date','Rifle','Yards','Shots','Hits','Group in','Group MOA','Load','Place','Conditions','Planned MOA','Worked MOA','Notes'],...sorted().map(x=>[x.date,rname(x.rifle),x.dist,x.shots,x.hits,x.group,x.group?moa(x.group,x.dist).toFixed(2):'',x.load,x.place,x.cond,x.plan,x.act,x.notes])].map(r=>r.map(cell).join(',')).join('\r\n'),'text/csv');
+$('rs-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const n=JSON.parse(await f.text());if(n.v!==1||![n.log,n.rifles,n.drills].every(Array.isArray)||!n.rifles.length||!n.log.every(x=>x&&typeof x.date==='string'))throw 0;n.log.forEach(x=>['dist','group','shots','hits'].forEach(k=>x[k]=num(x[k])));const old=db;db=n;if(put()){render();toast('Backup restored.',()=>{db=old;put();render()})}else db=old}catch{toast('That is not a Range Log backup.')}};
+
+function render(){opts();hist();dh();rl();if(!$('p-prog').hidden)prog()}
+opts();$('date').value=today();try{const d=JSON.parse(localStorage.getItem(DK)||'{}');F.forEach(k=>{if(d[k])$(k).value=d[k]})}catch{}
+if(!$('rifle').value)$('rifle').selectedIndex=0;
+addEventListener('resize',()=>{if(!$('p-prog').hidden)prog()});
+go('log');
+
+/* offline */
+const net=$('net');navigator.storage?.persist?.().catch(()=>{});
+if('serviceWorker'in navigator&&isSecureContext){navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>net.textContent='Saved on this phone. Works with no signal.').catch(()=>net.textContent=navigator.serviceWorker.controller?'Saved on this phone. Works with no signal.':'Not saved for offline use yet. Reopen with a signal.')}else net.textContent='Offline use needs the installed version.';
+}</script></body></html>
